@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StarX – Try the app</title>
+  <style>
+    :root { --green: #22c55e; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #07090c; color: #fff; font-family: Inter, system-ui, Segoe UI, Arial, sans-serif; }
+
+    /* Fake game scene. Only this layer changes colour. */
+    #scene { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#1e3a8a 0%, #3b82f6 35%, #f59e0b 62%, #fde68a 70%); }
+    #scene .sun { position: absolute; left: 68%; top: 40%; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, #fff7d6 0 40%, #fde047 70%, rgba(253,224,71,0) 72%); }
+    #scene .m1, #scene .m2 { position: absolute; left: 0; right: 0; bottom: 22%; height: 34%; }
+    #scene .m1 { background: #475569; clip-path: polygon(0 100%, 8% 40%, 18% 70%, 30% 20%, 44% 65%, 56% 30%, 70% 72%, 84% 25%, 100% 70%, 100% 100%); }
+    #scene .m2 { background: #334155; bottom: 18%; height: 26%; clip-path: polygon(0 100%, 12% 55%, 26% 85%, 40% 35%, 55% 80%, 68% 45%, 82% 85%, 100% 40%, 100% 100%); }
+    #scene .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(#16a34a, #14532d); }
+    #scene .tree { position: absolute; bottom: 18%; width: 46px; height: 92px; background: #15803d; clip-path: polygon(50% 0, 100% 70%, 62% 70%, 62% 100%, 38% 100%, 38% 70%, 0 70%); }
+    #scene .bars { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; display: flex; }
+    #scene .bars i { flex: 1; }
+    #scene .tag { position: absolute; top: 14px; left: 16px; font-size: 12px; padding: 5px 10px; border-radius: 6px; background: rgba(0,0,0,.45); }
+
+    #stage { position: relative; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 56px 12px 70px; }
+    #bar { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 8px 16px; background: rgba(0,0,0,.72); backdrop-filter: blur(6px); font-size: 14px; }
+    #bar b { color: var(--green); }
+    #bar a { background: var(--green); color: #000; font-weight: 700; padding: 8px 16px; border-radius: 8px; text-decoration: none; white-space: nowrap; }
+    #frameWrap { width: 1280px; height: 820px; transform-origin: top center; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 30px 90px rgba(0,0,0,.75), 0 0 60px rgba(34,197,94,.15); background: #000; }
+    #frameWrap iframe { width: 1280px; height: 820px; border: 0; display: block; }
+    #hint { position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; text-align: center; padding: 10px 16px; font-size: 13px; background: rgba(0,0,0,.72); }
+    #hint button { margin-left: 10px; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <!-- SVG filter used for gamma and colour balance -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="starx-fx" color-interpolation-filters="sRGB">
+      <feComponentTransfer>
+        <feFuncR id="fr" type="gamma" amplitude="1" exponent="1" offset="0" />
+        <feFuncG id="fg" type="gamma" amplitude="1" exponent="1" offset="0" />
+        <feFuncB id="fb" type="gamma" amplitude="1" exponent="1" offset="0" />
+      </feComponentTransfer>
+    </filter>
+  </svg>
+
+  <div id="scene">
+    <div class="sun"></div><div class="m1"></div><div class="m2"></div><div class="ground"></div>
+    <div class="tree" style="left:8%"></div><div class="tree" style="left:15%;height:70px"></div>
+    <div class="tree" style="left:78%"></div><div class="tree" style="left:86%;height:104px"></div>
+    <div class="bars">
+      <i style="background:#ef4444"></i><i style="background:#f97316"></i><i style="background:#eab308"></i>
+      <i style="background:#22c55e"></i><i style="background:#06b6d4"></i><i style="background:#3b82f6"></i>
+      <i style="background:#a855f7"></i><i style="background:#ec4899"></i><i style="background:#fff"></i><i style="background:#777"></i><i style="background:#000"></i>
+    </div>
+    <div class="tag">Sample game scene (this is what your screen would look like)</div>
+  </div>
+
+  <div id="bar">
+    <span><b>StarX</b> live demo. Move the sliders and the scene behind the window changes colour.</span>
+    <a href="https://github.com/waterisss/starx-releases/releases/latest/download/StarX.exe">Download StarX</a>
+  </div>
+
+  <div id="stage">
+    <div id="frameWrap"><iframe id="app" src="app/index.html" title="StarX app demo"></iframe></div>
+  </div>
+
+  <div id="hint">Demo only: nothing here changes your real screen, resolution or crosshair. Your changes are kept in this browser.
+    <button id="resetDemo">Reset demo</button></div>
+
+  <script>
+    (function () {
+      var scene = document.getElementById('scene')
+      var fr = document.getElementById('fr'), fg = document.getElementById('fg'), fb = document.getElementById('fb')
+      function clamp(v, a, b) { return Math.min(b, Math.max(a, v)) }
+
+      function applyColours(s, on) {
+        if (!on || !s) { scene.style.filter = 'none'; return }
+        var n = function (k, d) { return typeof s[k] === 'number' ? s[k] : d }
+        var bright = clamp((1 + n('brightness', 0) * 0.35) * Math.pow(2, n('exposure', 0) * 0.5), 0, 4)
+        var contrast = clamp(1 + n('contrast', 0) * 0.3, 0, 3)
+        var sat = clamp(1 + n('saturation', 0) * 0.5 + n('vibrance', 0) * 0.3, 0, 5)
+        var hue = n('hueRotation', 0)
+        var t = n('temperature', 0) / 100 * 0.25
+        var exp = Math.pow(2, -n('gamma', 0) * 0.6)
+        var r = (1 + t) * n('redChannel', 100) / 100
+        var g = n('greenChannel', 100) / 100
+        var b = (1 - t) * n('blueChannel', 100) / 100
+        fr.setAttribute('amplitude', clamp(r, 0, 3)); fg.setAttribute('amplitude', clamp(g, 0, 3)); fb.setAttribute('amplitude', clamp(b, 0, 3))
+        fr.setAttribute('exponent', exp); fg.setAttribute('exponent', exp); fb.setAttribute('exponent', exp)
+        scene.style.filter = 'url(#starx-fx) brightness(' + bright + ') contrast(' + contrast + ') saturate(' + sat + ') hue-rotate(' + hue + 'deg)'
+      }
+
+      window.addEventListener('message', function (e) {
+        var d = e.data
+        if (d && d.type === 'starx-demo-colours') applyColours(d.settings, d.masterOn)
+      })
+
+      // Fit the 1280x820 app window to the screen width
+      var wrap = document.getElementById('frameWrap')
+      function fit() {
+        var availW = window.innerWidth - 24, availH = window.innerHeight - 130
+        var scale = Math.min(1, availW / 1280, availH / 820)
+        wrap.style.transform = 'scale(' + scale + ')'
+        wrap.style.marginBottom = (-(820 * (1 - scale))) + 'px'
+      }
+      window.addEventListener('resize', fit); fit()
+
+      document.getElementById('resetDemo').addEventListener('click', function () {
+        try { localStorage.removeItem('starx-demo-v1') } catch (e) {}
+        document.getElementById('app').contentWindow.location.reload()
+      })
+    })()
+  </script>
+</body>
+</html>
