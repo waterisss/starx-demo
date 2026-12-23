@@ -5,7 +5,7 @@
 (function () {
   'use strict'
 
-  var KEY = 'starx-demo-v1'
+  var KEY = 'starx-demo-v2'
   var DEFAULTS = {
     brightness: 0, contrast: 0, exposure: 0, gamma: 0, saturation: 0, vibrance: 0,
     temperature: 0, hueRotation: 0, redChannel: 100, greenChannel: 100, blueChannel: 100
@@ -25,10 +25,7 @@
       autoStart: false,
       shortcut: 'Ctrl+Alt+S',
       profiles: [
-        preset('preset-starx', 'StarX', {}),
-        preset('preset-vivid', 'Vivid', { saturation: 1.4, vibrance: 0.8, contrast: 0.2 }),
-        preset('preset-night', 'Night', { brightness: 0.5, gamma: 0.6, temperature: -25 }),
-        preset('preset-warm', 'Warm', { temperature: 35, saturation: 0.4 })
+        preset('preset-starx', 'StarX', {})
       ],
       crosshair: { enabled: false, mode: 'classic', config: Object.assign({}, CROSSHAIR_DEFAULT), design: { layers: [] }, saved: [] },
       games: { enabled: false, rules: {} },
