@@ -10,7 +10,7 @@
     html, body { margin: 0; height: 100%; background: #07090c; color: #fff; font-family: Inter, system-ui, Segoe UI, Arial, sans-serif; }
 
     /* Fake game scene. Only this layer changes colour. */
-    #scene { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#1e3a8a 0%, #3b82f6 35%, #f59e0b 62%, #fde68a 70%); }
+    #scene { display: none; position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#1e3a8a 0%, #3b82f6 35%, #f59e0b 62%, #fde68a 70%); }
     #scene .sun { position: absolute; left: 68%; top: 40%; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, #fff7d6 0 40%, #fde047 70%, rgba(253,224,71,0) 72%); }
     #scene .m1, #scene .m2 { position: absolute; left: 0; right: 0; bottom: 22%; height: 34%; }
     #scene .m1 { background: #475569; clip-path: polygon(0 100%, 8% 40%, 18% 70%, 30% 20%, 44% 65%, 56% 30%, 70% 72%, 84% 25%, 100% 70%, 100% 100%); }
@@ -28,6 +28,11 @@
     #frameWrap { width: 1280px; height: 820px; transform-origin: top center; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 30px 90px rgba(0,0,0,.75), 0 0 60px rgba(34,197,94,.15); background: #000; }
     #frameWrap iframe { width: 1280px; height: 820px; border: 0; display: block; }
     #hint { position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; text-align: center; padding: 10px 16px; font-size: 13px; background: rgba(0,0,0,.72); }
+    /* App-only mode (?embed=1): just the StarX window, nothing around it */
+    .embed #bar, .embed #hint, .embed #scene { display: none !important; }
+    .embed html, .embed body, html.embed, html.embed body { background: transparent; }
+    html.embed #stage { padding: 0; min-height: 0; justify-content: flex-start; }
+    html.embed #frameWrap { box-shadow: none; border-radius: 10px; }
     #hint button { margin-left: 10px; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
   </style>
 </head>
@@ -56,7 +61,7 @@
   </div>
 
   <div id="bar">
-    <span><b>StarX</b> live demo. Move the sliders and the scene behind the window changes colour.</span>
+    <span><b>StarX</b> live demo. Click around to see how the app looks.</span>
     <a href="https://github.com/waterisss/starx-releases/releases/latest/download/StarX.exe">Download StarX</a>
   </div>
 
@@ -64,7 +69,7 @@
     <div id="frameWrap"><iframe id="app" src="app/index.html" title="StarX app demo"></iframe></div>
   </div>
 
-  <div id="hint">Demo only: nothing here changes your real screen, resolution or crosshair. Your changes are kept in this browser.
+  <div id="hint">Demo only: this shows how the app looks. Nothing changes on your screen.
     <button id="resetDemo">Reset demo</button></div>
 
   <script>
@@ -90,15 +95,19 @@
         scene.style.filter = 'url(#starx-fx) brightness(' + bright + ') contrast(' + contrast + ') saturate(' + sat + ') hue-rotate(' + hue + 'deg)'
       }
 
+      // Colour preview is switched off: the demo only shows the interface.
+      // To turn it back on, remove the "if (false)" and the scene display:none rule.
       window.addEventListener('message', function (e) {
         var d = e.data
-        if (d && d.type === 'starx-demo-colours') applyColours(d.settings, d.masterOn)
+        if (false && d && d.type === 'starx-demo-colours') applyColours(d.settings, d.masterOn)
       })
 
       // Fit the 1280x820 app window to the screen width
+      var embed = /[?&]embed=1/.test(location.search)
+      if (embed) document.documentElement.classList.add('embed')
       var wrap = document.getElementById('frameWrap')
       function fit() {
-        var availW = window.innerWidth - 24, availH = window.innerHeight - 130
+        var availW = window.innerWidth - (embed ? 0 : 24), availH = window.innerHeight - (embed ? 0 : 130)
         var scale = Math.min(1, availW / 1280, availH / 820)
         wrap.style.transform = 'scale(' + scale + ')'
         wrap.style.marginBottom = (-(820 * (1 - scale))) + 'px'
