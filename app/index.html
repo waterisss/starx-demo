@@ -11,6 +11,9 @@
       rel="stylesheet"
     />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'" />
+    <!-- Web demo: the real app tints its own window to cancel the screen effect.
+         There is no screen effect here, so never tint. -->
+    <style>html { filter: none !important; }</style>
     <!-- Web demo: fake backend, must load before the app -->
     <script src="./demo-mock.js"></script>
     <script type="module" crossorigin src="./assets/index-CcwEFG6z.js"></script>
