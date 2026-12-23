@@ -201,6 +201,18 @@
     }
   }
 
+  // The real app tints its own window (document root filter) to cancel the
+  // screen effect. There is no screen effect in the demo, so block that tint.
+  ;(function blockAppTint() {
+    var root = document.documentElement
+    try {
+      Object.defineProperty(root.style, 'filter', { configurable: true, get: function () { return '' }, set: function () {} })
+    } catch (e) { /* fall back to the observer below */ }
+    function clear() { if (root.style.getPropertyValue('filter')) root.style.removeProperty('filter') }
+    new MutationObserver(clear).observe(root, { attributes: true, attributeFilter: ['style'] })
+    clear()
+  })()
+
   // Tell the preview which colours to start with
   window.addEventListener('load', function () { sendToPreview(db.settings, db.masterOn) })
 })()
